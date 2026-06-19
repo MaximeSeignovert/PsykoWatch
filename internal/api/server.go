@@ -89,6 +89,7 @@ func (s *Server) handleChecks(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	w.Header().Set("X-Batch-ID", batch.ID)
 	writeJSON(w, http.StatusCreated, batch)
 }
 
