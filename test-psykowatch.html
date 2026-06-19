@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PsykoWatch - Console de test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["ui-serif", "Georgia", "Cambria", "Times New Roman", "serif"],
+              mono: ["ui-monospace", "SFMono-Regular", "Consolas", "monospace"],
+            },
+            colors: {
+              ink: "#181714",
+              paper: "#f7f2e8",
+              line: "#d9cdb9",
+              moss: "#496a52",
+              rust: "#a6532a",
+              steel: "#36536b",
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="min-h-screen bg-paper text-ink">
+    <main class="mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8">
+      <header class="flex flex-col gap-4 border-b border-line pb-5 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-widest text-rust">Console locale</p>
+          <h1 class="mt-2 text-4xl font-semibold leading-tight sm:text-5xl">PsykoWatch</h1>
+        </div>
+        <div class="grid gap-2 sm:grid-cols-[1fr_auto] lg:w-[520px]">
+          <label class="block">
+            <span class="font-mono text-xs uppercase tracking-widest text-steel">API</span>
+            <input
+              id="apiBase"
+              class="mt-1 w-full border border-line bg-white/60 px-3 py-2 font-mono text-sm outline-none transition focus:border-steel"
+              value="http://localhost:8080"
+            />
+          </label>
+          <button
+            id="healthButton"
+            class="self-end border border-ink bg-ink px-4 py-2 font-mono text-sm text-paper transition hover:bg-steel"
+          >
+            Tester /healthz
+          </button>
+        </div>
+      </header>
+
+      <section class="grid flex-1 gap-5 lg:grid-cols-[420px_1fr]">
+        <form id="checkForm" class="border border-line bg-white/50 p-4 shadow-sm">
+          <div class="flex items-center justify-between gap-3 border-b border-line pb-3">
+            <h2 class="text-2xl font-semibold">Nouveau lot</h2>
+            <button
+              type="button"
+              id="sampleButton"
+              class="border border-line px-3 py-2 font-mono text-xs uppercase tracking-wide transition hover:border-rust hover:text-rust"
+            >
+              Exemple
+            </button>
+          </div>
+
+          <label class="mt-4 block">
+            <span class="font-mono text-xs uppercase tracking-widest text-steel">URLs, une par ligne</span>
+            <textarea
+              id="urls"
+              class="mt-2 h-56 w-full resize-y border border-line bg-white/70 px-3 py-3 font-mono text-sm leading-6 outline-none transition focus:border-steel"
+              spellcheck="false"
+            >https://go.dev
+https://example.com</textarea>
+          </label>
+
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <label class="block">
+              <span class="font-mono text-xs uppercase tracking-widest text-steel">Concurrence</span>
+              <input
+                id="concurrency"
+                type="number"
+                min="1"
+                max="50"
+                value="4"
+                class="mt-2 w-full border border-line bg-white/70 px-3 py-2 font-mono text-sm outline-none transition focus:border-steel"
+              />
+            </label>
+            <label class="block">
+              <span class="font-mono text-xs uppercase tracking-widest text-steel">Timeout ms</span>
+              <input
+                id="timeout"
+                type="number"
+                min="100"
+                max="30000"
+                value="3000"
+                class="mt-2 w-full border border-line bg-white/70 px-3 py-2 font-mono text-sm outline-none transition focus:border-steel"
+              />
+            </label>
+          </div>
+
+          <button
+            id="submitButton"
+            class="mt-5 w-full border border-moss bg-moss px-4 py-3 font-mono text-sm uppercase tracking-widest text-white transition hover:bg-rust disabled:cursor-wait disabled:opacity-60"
+          >
+            Lancer la verification
+          </button>
+
+          <div class="mt-4 border-t border-line pt-4">
+            <label class="block">
+              <span class="font-mono text-xs uppercase tracking-widest text-steel">Relire un batch_id</span>
+              <div class="mt-2 flex gap-2">
+                <input
+                  id="batchId"
+                  class="min-w-0 flex-1 border border-line bg-white/70 px-3 py-2 font-mono text-sm outline-none transition focus:border-steel"
+                  placeholder="b_abc123"
+                />
+                <button
+                  type="button"
+                  id="getButton"
+                  class="border border-ink px-4 py-2 font-mono text-sm transition hover:bg-ink hover:text-paper"
+                >
+                  GET
+                </button>
+              </div>
+            </label>
+          </div>
+        </form>
+
+        <section class="flex min-h-[640px] flex-col border border-line bg-[#fbf8f1]">
+          <div class="grid gap-3 border-b border-line p-4 md:grid-cols-4">
+            <article class="border border-line bg-white/70 p-3">
+              <p class="font-mono text-xs uppercase tracking-widest text-steel">Statut</p>
+              <p id="statusText" class="mt-2 text-2xl font-semibold">Pret</p>
+            </article>
+            <article class="border border-line bg-white/70 p-3">
+              <p class="font-mono text-xs uppercase tracking-widest text-steel">Total</p>
+              <p id="totalText" class="mt-2 text-2xl font-semibold">-</p>
+            </article>
+            <article class="border border-line bg-white/70 p-3">
+              <p class="font-mono text-xs uppercase tracking-widest text-steel">UP</p>
+              <p id="upText" class="mt-2 text-2xl font-semibold text-moss">-</p>
+            </article>
+            <article class="border border-line bg-white/70 p-3">
+              <p class="font-mono text-xs uppercase tracking-widest text-steel">DOWN</p>
+              <p id="downText" class="mt-2 text-2xl font-semibold text-rust">-</p>
+            </article>
+          </div>
+
+          <div class="grid flex-1 gap-0 lg:grid-cols-[1fr_360px]">
+            <div class="min-w-0 p-4">
+              <div class="mb-3 flex items-center justify-between gap-3">
+                <h2 class="text-2xl font-semibold">Resultats</h2>
+                <p id="durationText" class="font-mono text-sm text-steel"></p>
+              </div>
+              <div id="results" class="grid gap-2"></div>
+            </div>
+
+            <aside class="border-t border-line bg-white/50 p-4 lg:border-l lg:border-t-0">
+              <div class="mb-3 flex items-center justify-between gap-3">
+                <h2 class="text-2xl font-semibold">JSON</h2>
+                <button
+                  id="copyButton"
+                  class="border border-line px-3 py-2 font-mono text-xs uppercase tracking-wide transition hover:border-steel hover:text-steel"
+                >
+                  Copier
+                </button>
+              </div>
+              <pre id="jsonOutput" class="max-h-[520px] overflow-auto border border-line bg-ink p-3 font-mono text-xs leading-5 text-paper">Aucune reponse pour le moment.</pre>
+            </aside>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const apiBase = document.querySelector("#apiBase");
+      const form = document.querySelector("#checkForm");
+      const urlsInput = document.querySelector("#urls");
+      const concurrencyInput = document.querySelector("#concurrency");
+      const timeoutInput = document.querySelector("#timeout");
+      const batchIdInput = document.querySelector("#batchId");
+      const statusText = document.querySelector("#statusText");
+      const totalText = document.querySelector("#totalText");
+      const upText = document.querySelector("#upText");
+      const downText = document.querySelector("#downText");
+      const durationText = document.querySelector("#durationText");
+      const results = document.querySelector("#results");
+      const jsonOutput = document.querySelector("#jsonOutput");
+      const submitButton = document.querySelector("#submitButton");
+
+      document.querySelector("#sampleButton").addEventListener("click", () => {
+        urlsInput.value = [
+          "https://go.dev",
+          "https://example.com",
+          "https://exemple.invalid",
+        ].join("\n");
+      });
+
+      document.querySelector("#healthButton").addEventListener("click", async () => {
+        await runRequest(async () => {
+          const response = await fetch(endpoint("/healthz"));
+          if (response.status === 204) {
+            setStatus("Healthz OK", "ok");
+            showJSON({ status: 204, message: "Le serveur repond." });
+            return;
+          }
+          throw new Error(`Statut inattendu: ${response.status}`);
+        });
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const urls = urlsInput.value
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean);
+
+        await runRequest(async () => {
+          const response = await fetch(endpoint("/v1/checks"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              urls,
+              options: {
+                concurrency: Number(concurrencyInput.value),
+                timeout_ms: Number(timeoutInput.value),
+              },
+            }),
+          });
+          await handleJSONResponse(response);
+        });
+      });
+
+      document.querySelector("#getButton").addEventListener("click", async () => {
+        const id = batchIdInput.value.trim();
+        if (!id) {
+          setStatus("ID manquant", "error");
+          return;
+        }
+
+        await runRequest(async () => {
+          const response = await fetch(endpoint(`/v1/checks/${encodeURIComponent(id)}`));
+          await handleJSONResponse(response);
+        });
+      });
+
+      document.querySelector("#copyButton").addEventListener("click", async () => {
+        await navigator.clipboard.writeText(jsonOutput.textContent);
+        setStatus("JSON copie", "ok");
+      });
+
+      async function runRequest(action) {
+        submitButton.disabled = true;
+        setStatus("En cours", "loading");
+        try {
+          await action();
+        } catch (error) {
+          setStatus("Erreur", "error");
+          renderResults([]);
+          showJSON({ error: String(error.message || error) });
+        } finally {
+          submitButton.disabled = false;
+        }
+      }
+
+      async function handleJSONResponse(response) {
+        const payload = await response.json().catch(() => ({}));
+        showJSON(payload);
+
+        if (!response.ok) {
+          setStatus(`${response.status} ${payload?.error?.code || "Erreur"}`, "error");
+          renderSummary(null);
+          renderResults([]);
+          return;
+        }
+
+        setStatus(`${response.status} OK`, "ok");
+        renderSummary(payload.summary);
+        renderResults(payload.results || []);
+        if (payload.batch_id) {
+          batchIdInput.value = payload.batch_id;
+        }
+      }
+
+      function endpoint(path) {
+        return apiBase.value.replace(/\/+$/, "") + path;
+      }
+
+      function setStatus(text, mode) {
+        statusText.textContent = text;
+        statusText.className = "mt-2 text-2xl font-semibold";
+        if (mode === "ok") statusText.classList.add("text-moss");
+        if (mode === "error") statusText.classList.add("text-rust");
+        if (mode === "loading") statusText.classList.add("text-steel");
+      }
+
+      function renderSummary(summary) {
+        totalText.textContent = summary?.total ?? "-";
+        upText.textContent = summary?.up ?? "-";
+        downText.textContent = summary?.down ?? "-";
+        durationText.textContent = summary ? `${summary.duration_ms} ms` : "";
+      }
+
+      function renderResults(items) {
+        results.innerHTML = "";
+        if (!items.length) {
+          results.innerHTML = '<p class="border border-line bg-white/60 p-4 text-sm text-steel">Aucun resultat a afficher.</p>';
+          return;
+        }
+
+        for (const item of items) {
+          const row = document.createElement("article");
+          row.className = "grid gap-3 border border-line bg-white/70 p-3 md:grid-cols-[1fr_auto] md:items-center";
+          row.innerHTML = `
+            <div class="min-w-0">
+              <p class="truncate font-mono text-sm">${escapeHTML(item.url)}</p>
+              <p class="mt-1 font-mono text-xs text-steel">${item.error ? escapeHTML(item.error) : "latence: " + item.latency_ms + " ms"}</p>
+            </div>
+            <div class="flex items-center gap-2 md:justify-end">
+              ${item.status_code ? `<span class="border border-line px-2 py-1 font-mono text-xs">${item.status_code}</span>` : ""}
+              <span class="border px-3 py-1 font-mono text-xs ${item.ok ? "border-moss text-moss" : "border-rust text-rust"}">${item.ok ? "UP" : "DOWN"}</span>
+            </div>
+          `;
+          results.appendChild(row);
+        }
+      }
+
+      function showJSON(payload) {
+        jsonOutput.textContent = JSON.stringify(payload, null, 2);
+      }
+
+      function escapeHTML(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+    </script>
+  </body>
+</html>

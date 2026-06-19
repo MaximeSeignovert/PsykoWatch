@@ -1,6 +1,6 @@
 # PsykoWatch
 
-PsykoWatch est un microservice Go qui verifie des URLs en masse, borne les appels concurrents et conserve chaque lot en memoire pour consultation.
+PsykoWatch est un microservice Go qui vérifie des URLs en masse, borne les appels concurrents et conserve chaque lot en mémoire pour consultation.
 
 ## Construire
 
@@ -14,13 +14,13 @@ go build ./...
 go run ./cmd/urlwatch
 ```
 
-Le serveur ecoute par defaut sur le port `8080`. La variable `PORT` permet de choisir un autre port.
+Le serveur écoute par défaut sur le port `8080`. La variable `PORT` permet de choisir un autre port.
 
 ```bash
 PORT=9090 go run ./cmd/urlwatch
 ```
 
-Le niveau de logs JSON se configure avec `LOG_LEVEL` : `debug`, `warn`, `error` ou `info` par defaut.
+Le niveau de logs JSON se configure avec `LOG_LEVEL` : `debug`, `warn`, `error` ou `info` par défaut.
 
 ## Tester
 
@@ -29,7 +29,17 @@ go vet ./...
 go test ./...
 ```
 
-## Creer un lot
+## Tester manuellement avec la page HTML
+
+Une page de test locale est disponible dans `test-psykowatch.html`.
+
+Pour l'utiliser :
+
+1. lancer le serveur avec `go run ./cmd/urlwatch` ;
+2. ouvrir `test-psykowatch.html` dans un navigateur ;
+3. utiliser l'interface pour tester `/healthz`, créer un lot et relire un `batch_id`.
+
+## Créer un lot
 
 ```bash
 curl -i -X POST http://localhost:8080/v1/checks \
@@ -40,7 +50,7 @@ curl -i -X POST http://localhost:8080/v1/checks \
   }'
 ```
 
-Exemple de reponse :
+Exemple de réponse :
 
 ```json
 {
@@ -66,7 +76,7 @@ Si le lot n'existe pas :
 { "error": { "code": "batch_not_found", "message": "aucun lot avec l'id b_x" } }
 ```
 
-## Sante
+## Santé
 
 ```bash
 curl -i http://localhost:8080/healthz
