@@ -19,7 +19,7 @@ func main() {
 	batchStore := store.NewMemoryStore()
 	apiServer := api.NewServer(runner, batchStore)
 
-	handler := api.RecoveryMiddleware(logger, api.LoggingMiddleware(logger, apiServer.Routes()))
+	handler := api.RecoveryMiddleware(logger, api.CORSMiddleware(api.LoggingMiddleware(logger, apiServer.Routes())))
 	addr := ":" + envOrDefault("PORT", "8080")
 
 	logger.Info("demarrage du serveur", "addr", addr)
