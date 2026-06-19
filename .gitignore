@@ -1,0 +1,49 @@
+# Binaries and build outputs
+bin/
+build/
+dist/
+out/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Go workspace and vendoring generated locally
+go.work
+go.work.sum
+vendor/
+
+# Coverage and profiling
+coverage/
+coverage.out
+*.coverprofile
+*.prof
+*.pprof
+
+# Logs
+*.log
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Temporary files
+tmp/
+temp/
+*.tmp
